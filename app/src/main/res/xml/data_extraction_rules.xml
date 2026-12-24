@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later. No rules: backups include all app data, which is the system default. -->
+<data-extraction-rules>
+    <cloud-backup />
+</data-extraction-rules>

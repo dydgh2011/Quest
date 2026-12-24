@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Quest</string>
+    <string name="widget_description">오늘의 퀘스트를 체크하고 캐릭터를 키우세요</string>
+</resources>

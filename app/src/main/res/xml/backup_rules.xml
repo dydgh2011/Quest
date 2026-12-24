@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and earlier. No rules: backups include all app data, which is the system default. -->
+<full-backup-content />

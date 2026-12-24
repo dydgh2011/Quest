@@ -1,0 +1,31 @@
+# Gradle / build output
+.gradle/
+.kotlin/
+build/
+/captures
+.externalNativeBuild
+.cxx
+
+# Machine-specific (SDK path etc.)
+local.properties
+
+# Android Studio / IntelliJ — keep only shareable project settings
+*.iml
+.idea/*
+!.idea/codeStyles/
+!.idea/inspectionProfiles/
+!.idea/runConfigurations.xml
+
+# Signing keys must never be committed
+*.jks
+*.keystore
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Local copies of the phone database (personal data)
+backups/

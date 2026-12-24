@@ -1,0 +1,6 @@
+# Keep Unix line endings for the shell wrapper, CRLF for Windows scripts
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+*.webp binary
