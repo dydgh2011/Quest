@@ -32,8 +32,6 @@
 
 Want to read ten pages a day? Make it a quest that raises your character’s intelligence each time you finish.
 
-The app interface is currently in Korean. The steps below use English translations of the controls.
-
 1. Open the **Quests** tab (☰), tap `+`, and name your quest `Read 10 pages`.
 2. Choose **INT** as the stat, set the difficulty to **Normal**, select **Every day**, and tap **Create**.
 3. Add the **Quest** widget to your home screen. Once you’ve read ten pages, check the box to earn **20 XP** and **+1 INT**.
