@@ -129,20 +129,23 @@ fun DqChoice(text: String, selected: Boolean, onClick: () -> Unit, modifier: Mod
     }
 }
 
-val Stat.korean: String
+/** The part of life a stat stands for, shown next to its three-letter label. */
+val Stat.meaning: String
     get() = when (this) {
-        Stat.STR -> "몸"
-        Stat.INT -> "머리"
-        Stat.DEX -> "만드는 일"
-        Stat.VIT -> "생활"
+        Stat.STR -> "Body"
+        Stat.INT -> "Mind"
+        Stat.DEX -> "Craft"
+        Stat.VIT -> "Routine"
     }
 
-val Difficulty.korean: String
+val Difficulty.label: String
     get() = when (this) {
-        Difficulty.EASY -> "쉬움"
-        Difficulty.NORMAL -> "보통"
-        Difficulty.HARD -> "어려움"
+        Difficulty.EASY -> "Easy"
+        Difficulty.NORMAL -> "Normal"
+        Difficulty.HARD -> "Hard"
     }
+
+fun dayCount(days: Int): String = if (days == 1) "1 day" else "$days days"
 
 /**
  * The hero for an equipment tier, drawn so every art pixel becomes the same whole number

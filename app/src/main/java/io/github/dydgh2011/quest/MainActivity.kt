@@ -1,6 +1,8 @@
 package io.github.dydgh2011.quest
 
+import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -15,10 +17,20 @@ import io.github.dydgh2011.quest.ui.theme.QuestTheme
 import io.github.dydgh2011.quest.widget.WidgetLinks
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     /** Screen a widget tap asked for, until the nav host has moved there. */
     private val pendingRoute = MutableStateFlow<String?>(null)
+
+    /**
+     * The app's own text is English only, so its window uses an English locale too. Otherwise
+     * Material components such as the date picker would follow the phone's language.
+     */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        applyOverrideConfiguration(Configuration().apply { setLocale(Locale.ENGLISH) })
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

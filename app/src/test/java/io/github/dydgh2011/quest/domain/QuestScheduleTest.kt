@@ -15,7 +15,7 @@ class QuestScheduleTest {
     private val thu = mon.plusDays(3)
 
     private fun todo(date: LocalDate, doneOn: LocalDate? = null) =
-        Quest(10, "과제 제출", Stat.INT, Difficulty.HARD, QuestSchedule.OneTime(date, doneOn))
+        Quest(10, "Submit assignment", Stat.INT, Difficulty.HARD, QuestSchedule.OneTime(date, doneOn))
 
     @Test
     fun oneTime_notShownBeforeItsDate() {
@@ -77,7 +77,7 @@ class QuestScheduleTest {
     @Test
     fun openTodoCountsAsTomorrowsQuest() = runBlocking {
         val quests = listOf(
-            Quest(1, "운동", Stat.STR, Difficulty.EASY, QuestSchedule.Repeating(setOf(DayOfWeek.MONDAY))),
+            Quest(1, "Workout", Stat.STR, Difficulty.EASY, QuestSchedule.Repeating(setOf(DayOfWeek.MONDAY))),
             todo(mon),
         )
         val source = UserQuestSource { quests }

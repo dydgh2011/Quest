@@ -63,10 +63,10 @@ object Routes {
 private data class Tab(val route: String, val icon: String, val label: String)
 
 private val tabs = listOf(
-    Tab(Routes.TODAY, "⚔", "오늘"),
-    Tab(Routes.QUESTS, "☰", "퀘스트"),
-    Tab(Routes.CHARACTER, "♛", "캐릭터"),
-    Tab(Routes.HISTORY, "▦", "히스토리"),
+    Tab(Routes.TODAY, "⚔", "Today"),
+    Tab(Routes.QUESTS, "☰", "Quests"),
+    Tab(Routes.CHARACTER, "♛", "Character"),
+    Tab(Routes.HISTORY, "▦", "History"),
 )
 
 private fun tabIndex(route: String) = tabs.indexOfFirst { it.route == route }

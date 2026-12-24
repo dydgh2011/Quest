@@ -3,7 +3,7 @@ package io.github.dydgh2011.quest.domain
 import java.time.LocalDate
 
 /**
- * The automatic "내일 퀘스트 만들기" quest.
+ * The automatic "Plan tomorrow" quest.
  *
  * - It joins TODAY's list when tomorrow has no quests yet.
  * - Once on today's list it stays for the rest of the day (adding a quest for tomorrow
@@ -17,7 +17,7 @@ import java.time.LocalDate
 object PlanningQuest {
     /** Real quests use positive Room ids, so a negative id can never collide. */
     const val ID = -1L
-    const val NAME = "내일 퀘스트 만들기"
+    const val NAME = "Plan tomorrow"
 
     fun questFor(gameDate: LocalDate): Quest = Quest(
         id = ID,

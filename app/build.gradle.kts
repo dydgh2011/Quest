@@ -35,6 +35,10 @@ android {
     buildFeatures {
         compose = true
     }
+    androidResources {
+        // The app is English only, so leave out the libraries' other translations.
+        localeFilters += "en"
+    }
 }
 
 dependencies {

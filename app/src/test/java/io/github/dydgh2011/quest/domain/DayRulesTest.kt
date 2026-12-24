@@ -65,8 +65,8 @@ class DayRulesTest {
     @Test
     fun repeatScheduleSource_filtersByWeekday() = runBlocking {
         val quests = listOf(
-            Quest(1, "운동", Stat.STR, Difficulty.EASY, QuestSchedule.Repeating(setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY))),
-            Quest(2, "독서", Stat.INT, Difficulty.NORMAL, QuestSchedule.Repeating(setOf(DayOfWeek.TUESDAY))),
+            Quest(1, "Workout", Stat.STR, Difficulty.EASY, QuestSchedule.Repeating(setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY))),
+            Quest(2, "Reading", Stat.INT, Difficulty.NORMAL, QuestSchedule.Repeating(setOf(DayOfWeek.TUESDAY))),
         )
         val source = UserQuestSource { quests }
         assertEquals(listOf(1L), source.questsFor(start).map { it.id })
@@ -76,7 +76,7 @@ class DayRulesTest {
 
     @Test
     fun manualVerifier_alwaysApproves() = runBlocking {
-        val quest = Quest(1, "물", Stat.VIT, Difficulty.EASY, QuestSchedule.Repeating(DayOfWeek.entries.toSet()))
+        val quest = Quest(1, "Water", Stat.VIT, Difficulty.EASY, QuestSchedule.Repeating(DayOfWeek.entries.toSet()))
         assertTrue(ManualCheckVerifier.verify(quest, start) is Verification.Approved)
     }
 

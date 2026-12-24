@@ -219,7 +219,7 @@ private fun FullLayout(data: WidgetData, modifier: GlanceModifier, m: Metrics) {
         ) {
             PixelText("HISTORY", WHITE_ARGB, m, emDp = 15f)
             Spacer(GlanceModifier.defaultWeight())
-            Text("연속 ${data.today.character.currentStreak}일", style = TextStyle(color = Dim, fontSize = m.sp(13f)))
+            Text("${data.today.character.currentStreak}-day streak", style = TextStyle(color = Dim, fontSize = m.sp(13f)))
         }
         Spacer(GlanceModifier.height((m.gap * 0.6f).dp))
         Box(
@@ -327,7 +327,7 @@ private fun CharacterColumn(data: WidgetData, m: Metrics) {
         Spacer(GlanceModifier.height(m.dp(4f)))
         XpBar(data, m)
         Spacer(GlanceModifier.height(m.dp(3f)))
-        Text("연속 ${character.currentStreak}일", style = TextStyle(color = White, fontSize = m.sp(11f)))
+        Text("${character.currentStreak}-day streak", style = TextStyle(color = White, fontSize = m.sp(11f)))
     }
 }
 
@@ -365,7 +365,7 @@ private fun QuestList(data: WidgetData, m: Metrics) {
         )
     }
     if (data.today.items.isEmpty()) {
-        Text("오늘은 퀘스트가 없어요", style = TextStyle(color = Dim, fontSize = m.sp(13f)))
+        Text("No quests today", style = TextStyle(color = Dim, fontSize = m.sp(13f)))
     } else {
         LazyColumn(GlanceModifier.fillMaxSize()) {
             items(data.today.items, itemId = { it.quest.id }) { item ->
@@ -392,7 +392,7 @@ private fun QuestRow(item: TodayItem, today: LocalDate, check: Bitmap, m: Metric
             else box.clickable(actionRunCallback<ToggleQuestAction>(actionParametersOf(WidgetLinks.QuestId to item.quest.id))),
             contentAlignment = Alignment.Center,
         ) {
-            PixelImage(check, m.density, if (item.done) "완료" else "미완료")
+            PixelImage(check, m.density, if (item.done) "Done" else "Not done")
         }
         Text(
             item.quest.name,
@@ -405,7 +405,7 @@ private fun QuestRow(item: TodayItem, today: LocalDate, check: Bitmap, m: Metric
             ),
             maxLines = 1,
         )
-        if (item.isAuto) Text("자동 ", style = TextStyle(color = Gold, fontSize = m.sp(10f)))
+        if (item.isAuto) Text("Auto ", style = TextStyle(color = Gold, fontSize = m.sp(10f)))
         Text(item.quest.stat.label, style = TextStyle(color = Dim, fontSize = m.sp(m.t[WidgetTuning.STAT_LABEL_SP])))
         // the list's scrollbar (which Glance can't hide or move) runs over this empty strip
         Spacer(GlanceModifier.width(m.scrollbarGutter.dp).height(m.dp(WidgetTuning.CHECK_TAP_SIZE)).area(WidgetTuning.SCROLLBAR_GUTTER, m))

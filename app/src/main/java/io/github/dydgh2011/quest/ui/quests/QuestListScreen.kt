@@ -34,7 +34,7 @@ import io.github.dydgh2011.quest.domain.Quest
 import io.github.dydgh2011.quest.domain.QuestSchedule
 import io.github.dydgh2011.quest.ui.components.DqWindow
 import io.github.dydgh2011.quest.ui.components.PixelFrame
-import io.github.dydgh2011.quest.ui.components.korean
+import io.github.dydgh2011.quest.ui.components.label
 import io.github.dydgh2011.quest.ui.theme.Dim
 import io.github.dydgh2011.quest.ui.theme.Gold
 import io.github.dydgh2011.quest.ui.theme.TextWhite
@@ -44,6 +44,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import java.time.DayOfWeek
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.util.Locale
 
 class QuestListViewModel(repository: io.github.dydgh2011.quest.data.QuestRepository) : ViewModel() {
     val quests: StateFlow<List<Quest>> =
@@ -69,12 +71,12 @@ fun QuestListScreen(
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize().padding(16.dp)) {
-            item { Section("일일 퀘스트", daily.isEmpty()) }
+            item { Section("Daily quests", daily.isEmpty()) }
             items(daily, key = { it.id }) { QuestLine(it, onEditQuest) }
             item { Spacer(Modifier.height(12.dp)); Section("TODO", todos.isEmpty()) }
             items(todos, key = { it.id }) { QuestLine(it, onEditQuest) }
             if (doneTodos.isNotEmpty()) {
-                item { Spacer(Modifier.height(12.dp)); Section("완료한 TODO", false) }
+                item { Spacer(Modifier.height(12.dp)); Section("Finished TODOs", false) }
                 items(doneTodos, key = { it.id }) { QuestLine(it, onEditQuest, dimmed = true) }
             }
             item { Spacer(Modifier.height(88.dp)) }
@@ -92,7 +94,7 @@ fun QuestListScreen(
 private fun Section(title: String, empty: Boolean) {
     Column(Modifier.padding(vertical = 6.dp)) {
         Text(title, color = Gold, fontWeight = FontWeight.Bold)
-        if (empty) Text("없음", color = Dim, style = MaterialTheme.typography.bodySmall)
+        if (empty) Text("None", color = Dim, style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -108,21 +110,22 @@ private fun QuestLine(quest: Quest, onEdit: (Long) -> Unit, dimmed: Boolean = fa
                 Text(quest.name, color = TextWhite)
                 Text(scheduleText(quest.schedule), color = Dim, style = MaterialTheme.typography.bodySmall)
             }
-            Text("${quest.stat.label} · ${quest.difficulty.korean}", color = Dim, style = MaterialTheme.typography.labelMedium)
+            Text("${quest.stat.label} · ${quest.difficulty.label}", color = Dim, style = MaterialTheme.typography.labelMedium)
         }
     }
 }
 
 private val shortDate = DateTimeFormatter.ofPattern("M/d")
 
-internal val DayOfWeek.korean: String
-    get() = "월화수목금토일"[ordinal].toString()
+/** "Mon", "Tue", … */
+internal val DayOfWeek.shortName: String
+    get() = getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
 
 fun scheduleText(schedule: QuestSchedule): String = when (schedule) {
     is QuestSchedule.Repeating ->
-        if (schedule.days.size == 7) "매일" else schedule.days.sorted().joinToString("·") { it.korean }
+        if (schedule.days.size == 7) "Every day" else schedule.days.sorted().joinToString(" · ") { it.shortName }
     is QuestSchedule.OneTime -> {
-        val from = "${schedule.date.format(shortDate)}부터"
-        if (schedule.doneOn != null) "$from · ${schedule.doneOn.format(shortDate)} 완료" else from
+        val from = "From ${schedule.date.format(shortDate)}"
+        if (schedule.doneOn != null) "$from · Done ${schedule.doneOn.format(shortDate)}" else from
     }
 }

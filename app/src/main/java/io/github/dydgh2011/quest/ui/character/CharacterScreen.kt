@@ -37,7 +37,8 @@ import io.github.dydgh2011.quest.domain.Stat
 import io.github.dydgh2011.quest.ui.components.DqWindow
 import io.github.dydgh2011.quest.ui.components.HeroSprite
 import io.github.dydgh2011.quest.ui.components.XpBar
-import io.github.dydgh2011.quest.ui.components.korean
+import io.github.dydgh2011.quest.ui.components.dayCount
+import io.github.dydgh2011.quest.ui.components.meaning
 import io.github.dydgh2011.quest.ui.theme.Dim
 import io.github.dydgh2011.quest.ui.theme.Gold
 import io.github.dydgh2011.quest.ui.theme.TextWhite
@@ -82,32 +83,39 @@ fun CharacterScreen(
             }
         }
 
-        DqWindow(Modifier.fillMaxWidth(), title = "스탯") {
+        DqWindow(Modifier.fillMaxWidth(), title = "Stats") {
             Stat.entries.forEach { s ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                     Text(s.label, color = Gold, modifier = Modifier.weight(0.25f))
-                    Text(s.korean, color = Dim, modifier = Modifier.weight(0.5f))
+                    Text(s.meaning, color = Dim, modifier = Modifier.weight(0.5f))
                     Text("${c.stat(s)}", color = TextWhite, fontWeight = FontWeight.Bold)
                 }
             }
         }
 
-        DqWindow(Modifier.fillMaxWidth(), title = "장비") {
-            Text("단계 $tier / ${GameConfig.MAX_LEVEL / GameConfig.LEVELS_PER_EQUIPMENT_TIER + 1}", color = TextWhite)
+        DqWindow(Modifier.fillMaxWidth(), title = "Equipment") {
+            Text("Tier $tier / ${GameConfig.MAX_LEVEL / GameConfig.LEVELS_PER_EQUIPMENT_TIER + 1}", color = TextWhite)
             val left = Leveling.levelsToNextTier(p.level)
-            Text(if (left == null) "최종 단계" else "다음 단계까지 ${left}레벨", color = Dim)
+            Text(
+                when (left) {
+                    null -> "Final tier"
+                    1 -> "1 level to the next tier"
+                    else -> "$left levels to the next tier"
+                },
+                color = Dim,
+            )
         }
 
-        DqWindow(Modifier.fillMaxWidth(), title = "기록") {
-            Text("연속 ${c.currentStreak}일 · 최고 ${c.bestStreak}일", color = TextWhite)
-            Text("누적 ${c.totalXp} XP", color = Dim)
+        DqWindow(Modifier.fillMaxWidth(), title = "Record") {
+            Text("Streak ${dayCount(c.currentStreak)} · Best ${dayCount(c.bestStreak)}", color = TextWhite)
+            Text("${c.totalXp} XP in total", color = Dim)
         }
 
         // Debug builds only: entry to the widget "dev tools" (sliders + area colours).
         val context = LocalContext.current
         if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
             OutlinedButton(onClick = onOpenTuning, modifier = Modifier.fillMaxWidth()) {
-                Text("위젯 조정 (개발용)", color = Dim)
+                Text("Widget tuning (dev)", color = Dim)
             }
         }
     }

@@ -46,7 +46,8 @@ import io.github.dydgh2011.quest.domain.Quest
 import io.github.dydgh2011.quest.domain.QuestSchedule
 import io.github.dydgh2011.quest.domain.Stat
 import io.github.dydgh2011.quest.ui.components.DqChoice
-import io.github.dydgh2011.quest.ui.components.korean
+import io.github.dydgh2011.quest.ui.components.label
+import io.github.dydgh2011.quest.ui.components.meaning
 import io.github.dydgh2011.quest.ui.theme.Dim
 import io.github.dydgh2011.quest.ui.theme.FailRed
 import io.github.dydgh2011.quest.ui.theme.Gold
@@ -145,7 +146,7 @@ class QuestEditViewModel(
     }
 }
 
-private val dateFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd (E)", Locale.KOREAN)
+private val dateFormat = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.ENGLISH)
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -168,59 +169,59 @@ fun QuestEditScreen(
         Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(if (f.isNew) "새 퀘스트" else "퀘스트 수정", color = Gold, fontWeight = FontWeight.Bold)
+        Text(if (f.isNew) "New quest" else "Edit quest", color = Gold, fontWeight = FontWeight.Bold)
 
         OutlinedTextField(
             value = f.name,
             onValueChange = { v -> viewModel.update { it.copy(name = v) } },
-            label = { Text("이름") },
+            label = { Text("Name") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
 
-        Label("카테고리 (오르는 스탯)")
+        Label("Category (the stat it raises)")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Stat.entries.forEach { s ->
-                DqChoice("${s.label} ${s.korean}", f.stat == s, { viewModel.update { it.copy(stat = s) } })
+                DqChoice("${s.label} ${s.meaning}", f.stat == s, { viewModel.update { it.copy(stat = s) } })
             }
         }
 
-        Label("난이도")
+        Label("Difficulty")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Difficulty.entries.forEach { d ->
-                DqChoice(d.korean, f.difficulty == d, { viewModel.update { it.copy(difficulty = d) } })
+                DqChoice(d.label, f.difficulty == d, { viewModel.update { it.copy(difficulty = d) } })
             }
         }
 
-        Label("종류")
+        Label("Type")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DqChoice("일일 퀘스트 (반복)", !f.oneTime, { viewModel.update { it.copy(oneTime = false) } })
-            DqChoice("TODO (한 번)", f.oneTime, { viewModel.update { it.copy(oneTime = true) } })
+            DqChoice("Daily (repeats)", !f.oneTime, { viewModel.update { it.copy(oneTime = false) } })
+            DqChoice("TODO (once)", f.oneTime, { viewModel.update { it.copy(oneTime = true) } })
         }
 
         if (!f.oneTime) {
-            Label("반복 요일")
+            Label("Repeat on")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DayOfWeek.entries.forEach { d ->
-                    DqChoice(d.korean, d in f.days, {
+                    DqChoice(d.shortName, d in f.days, {
                         viewModel.update { it.copy(days = if (d in it.days) it.days - d else it.days + d) }
                     })
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DqChoice("매일", f.days.size == 7, { viewModel.update { it.copy(days = DayOfWeek.entries.toSet()) } })
-                DqChoice("평일", f.days == DayOfWeek.entries.take(5).toSet(), {
+                DqChoice("Every day", f.days.size == 7, { viewModel.update { it.copy(days = DayOfWeek.entries.toSet()) } })
+                DqChoice("Weekdays", f.days == DayOfWeek.entries.take(5).toSet(), {
                     viewModel.update { it.copy(days = DayOfWeek.entries.take(5).toSet()) }
                 })
             }
         } else {
-            Label("날짜 (못 끝내면 다음 날로 이월)")
+            Label("Date (carries over until it's done)")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DqChoice("오늘", f.date == viewModel.today, { viewModel.update { it.copy(date = viewModel.today) } })
-                DqChoice("내일", f.date == viewModel.today.plusDays(1), {
+                DqChoice("Today", f.date == viewModel.today, { viewModel.update { it.copy(date = viewModel.today) } })
+                DqChoice("Tomorrow", f.date == viewModel.today.plusDays(1), {
                     viewModel.update { it.copy(date = viewModel.today.plusDays(1)) }
                 })
-                DqChoice("날짜 선택", false, { pickDate = true })
+                DqChoice("Pick a date", false, { pickDate = true })
             }
             Text(f.date.format(dateFormat), color = Dim)
         }
@@ -231,24 +232,24 @@ fun QuestEditScreen(
             enabled = f.canSave,
             colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = WindowBg),
             modifier = Modifier.fillMaxWidth(),
-        ) { Text(if (f.isNew) "만들기" else "저장") }
+        ) { Text(if (f.isNew) "Create" else "Save") }
 
         if (!f.isNew) {
             OutlinedButton(
                 onClick = { confirmDelete = true },
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = FailRed),
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("삭제") }
+            ) { Text("Delete") }
         }
     }
 
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("퀘스트 삭제") },
-            text = { Text("'${f.name}'을(를) 삭제할까요? 오늘 체크했다면 오늘 받은 XP는 되돌아갑니다. 지난 기록은 그대로 남아요.") },
-            confirmButton = { TextButton(onClick = { viewModel.delete(onDone) }) { Text("삭제", color = FailRed) } },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("취소") } },
+            title = { Text("Delete quest") },
+            text = { Text("Delete \"${f.name}\"? If you checked it off today, you lose the XP it earned today. Past days stay as they are.") },
+            confirmButton = { TextButton(onClick = { viewModel.delete(onDone) }) { Text("Delete", color = FailRed) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
         )
     }
 
@@ -266,9 +267,9 @@ fun QuestEditScreen(
                         viewModel.update { it.copy(date = maxOf(picked, viewModel.today)) }
                     }
                     pickDate = false
-                }) { Text("확인") }
+                }) { Text("OK") }
             },
-            dismissButton = { TextButton(onClick = { pickDate = false }) { Text("취소") } },
+            dismissButton = { TextButton(onClick = { pickDate = false }) { Text("Cancel") } },
         ) { DatePicker(state) }
     }
 }

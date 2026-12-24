@@ -48,7 +48,7 @@ class GameDayTest {
 
     @Test
     fun repeatDays_useGameDate() {
-        val mondayQuest = Quest(1, "운동", Stat.STR, Difficulty.EASY, QuestSchedule.Repeating(setOf(DayOfWeek.MONDAY)))
+        val mondayQuest = Quest(1, "Workout", Stat.STR, Difficulty.EASY, QuestSchedule.Repeating(setOf(DayOfWeek.MONDAY)))
         // 2026-11-03 is a Tuesday; at 02:00 it is still Monday's game day.
         val gameDate = GameDay.dateOf(at("2026-11-03T02:00"))
         assertTrue(mondayQuest.isScheduledOn(gameDate))

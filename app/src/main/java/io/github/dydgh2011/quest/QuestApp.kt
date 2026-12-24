@@ -19,7 +19,7 @@ class AppContainer(context: Context) {
     private val store = RoomGameStore(database)
     private val game = QuestGame(store)
 
-    /** Live widget size overrides from the debug "위젯 조정" screen. */
+    /** Live widget size overrides from the debug "Widget tuning" screen. */
     val tuning = TuningStore(appContext)
 
     val repository = QuestRepository(database, store, game) {

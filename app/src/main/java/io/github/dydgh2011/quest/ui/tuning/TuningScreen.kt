@@ -89,15 +89,15 @@ fun TuningScreen(viewModel: TuningViewModel = viewModel(factory = TuningViewMode
     ) {
         item {
             Spacer(Modifier.padding(top = 8.dp))
-            DqWindow(Modifier.fillMaxWidth(), title = "위젯 조정 (개발용)") {
+            DqWindow(Modifier.fillMaxWidth(), title = "Widget tuning (dev)") {
                 Text(
-                    "값을 움직이면 홈·잠금화면 위젯이 바로 다시 그려집니다. 여기서 바꾼 값은 이 폰의 " +
-                        "디버그 빌드에만 적용돼요. 마음에 들면 '코드로 복사' → WidgetTuning.kt의 목록에 붙여 넣으세요.",
+                    "Move a slider and the home and lock screen widgets redraw right away. Changes only apply to " +
+                        "debug builds on this phone. To keep them, tap 'Copy as code' and paste over the list in WidgetTuning.kt.",
                     color = Dim, style = MaterialTheme.typography.bodySmall,
                 )
                 Spacer(Modifier.padding(top = 10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("영역 색칠", color = TextWhite, modifier = Modifier.weight(1f))
+                    Text("Color the areas", color = TextWhite, modifier = Modifier.weight(1f))
                     Switch(
                         checked = values.debugAreas,
                         onCheckedChange = viewModel::setDebugAreas,
@@ -106,8 +106,8 @@ fun TuningScreen(viewModel: TuningViewModel = viewModel(factory = TuningViewMode
                 }
                 Spacer(Modifier.padding(top = 8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { copy(context, values.toCode()) }) { Text("코드로 복사", color = Gold) }
-                    OutlinedButton(onClick = viewModel::reset) { Text("모두 기본값", color = Dim) }
+                    OutlinedButton(onClick = { copy(context, values.toCode()) }) { Text("Copy as code", color = Gold) }
+                    OutlinedButton(onClick = viewModel::reset) { Text("Reset all", color = Dim) }
                 }
             }
         }
@@ -147,7 +147,7 @@ private fun TuningRow(key: WidgetTuning, values: TuningValues, onChange: (Widget
             valueRange = key.min..key.max,
             colors = SliderDefaults.colors(thumbColor = Gold, activeTrackColor = Gold),
         )
-        if (changed) Text("기본값 ${format(key.default)}", color = Dim, style = MaterialTheme.typography.labelSmall)
+        if (changed) Text("Default ${format(key.default)}", color = Dim, style = MaterialTheme.typography.labelSmall)
     }
 }
 
@@ -161,5 +161,5 @@ private fun format(v: Float) = String.format(Locale.ROOT, "%.2f", v).trimEnd('0'
 private fun copy(context: Context, text: String) {
     val clipboard = context.getSystemService(ClipboardManager::class.java)
     clipboard.setPrimaryClip(ClipData.newPlainText("WidgetTuning", text))
-    Toast.makeText(context, "복사했어요. WidgetTuning.kt 목록 자리에 붙여 넣으세요", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, "Copied. Paste it over the list in WidgetTuning.kt", Toast.LENGTH_SHORT).show()
 }

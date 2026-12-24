@@ -32,9 +32,9 @@ class QuestGameTest {
     @Test
     fun addingTomorrowsQuest_autoCompletesPlanning_andDeletingRevertsIt() = runBlocking {
         game.sync()
-        val id = game.addQuest(quest("운동"))
+        val id = game.addQuest(quest("Workout"))
         var view = game.todayView()
-        assertEquals(listOf("운동" to false, PlanningQuest.NAME to true), view.names())
+        assertEquals(listOf("Workout" to false, PlanningQuest.NAME to true), view.names())
         assertEquals(10, view.character.totalXp)
         assertEquals(1, view.character.stat(Stat.VIT))
 
@@ -48,7 +48,7 @@ class QuestGameTest {
     @Test
     fun checkAll_paysBonus_uncheckTakesItBack() = runBlocking {
         game.sync()
-        val id = game.addQuest(quest("운동"))
+        val id = game.addQuest(quest("Workout"))
         game.toggle(id)
         assertEquals(10 + 10 + 25, store.characterState.totalXp)
         assertTrue(store.days.getValue(mon).bonusGranted)
@@ -61,7 +61,7 @@ class QuestGameTest {
     @Test
     fun toggle_reportsLevelUp() = runBlocking {
         game.sync()
-        val id = game.addQuest(quest("운동", difficulty = Difficulty.HARD))
+        val id = game.addQuest(quest("Workout", difficulty = Difficulty.HARD))
         store.characterState = CharacterState(totalXp = 70)
         val outcome = game.toggle(id) as ToggleOutcome.Changed
         assertTrue(outcome.update.leveledUp)
@@ -70,7 +70,7 @@ class QuestGameTest {
     @Test
     fun planningAndOffDayQuests_cannotBeToggled() = runBlocking {
         game.sync()
-        val sundayOnly = game.addQuest(quest("빨래", QuestSchedule.Repeating(setOf(DayOfWeek.SUNDAY))))
+        val sundayOnly = game.addQuest(quest("Laundry", QuestSchedule.Repeating(setOf(DayOfWeek.SUNDAY))))
         assertEquals(ToggleOutcome.AutoQuest, game.toggle(PlanningQuest.ID))
         assertEquals(ToggleOutcome.NotToday, game.toggle(sundayOnly))
         assertEquals(ToggleOutcome.NotFound, game.toggle(999))
@@ -82,7 +82,7 @@ class QuestGameTest {
             override suspend fun verify(quest: Quest, gameDate: LocalDate) = Verification.Rejected("no photo")
         })
         strict.sync()
-        val id = strict.addQuest(quest("운동"))
+        val id = strict.addQuest(quest("Workout"))
         val xp = store.characterState.totalXp
         assertEquals(ToggleOutcome.Rejected("no photo"), strict.toggle(id))
         assertEquals(xp, store.characterState.totalXp)
@@ -91,15 +91,15 @@ class QuestGameTest {
     @Test
     fun dayClose_streakGrowsThenBreaksOverMissedDays() = runBlocking {
         game.sync()
-        val id = game.addQuest(quest("운동"))
-        game.toggle(id) // Monday all clear (운동 + planning)
+        val id = game.addQuest(quest("Workout"))
+        game.toggle(id) // Monday all clear (Workout + planning)
 
         clock = LocalDateTime.parse("2026-11-03T05:00") // Tuesday
         game.sync()
         assertEquals(DayResult.ALL_CLEAR, store.days.getValue(mon).summary?.result)
         assertEquals(1, store.characterState.currentStreak)
-        // Tomorrow already has 운동, so no planning quest on Tuesday.
-        assertEquals(listOf("운동" to false), game.todayView().names())
+        // Tomorrow already has Workout, so no planning quest on Tuesday.
+        assertEquals(listOf("Workout" to false), game.todayView().names())
 
         clock = LocalDateTime.parse("2026-11-05T05:00") // Thursday; phone was off Tue–Wed
         game.sync()
@@ -113,7 +113,7 @@ class QuestGameTest {
     @Test
     fun checkBefore4am_countsForPreviousDay() = runBlocking {
         game.sync()
-        val id = game.addQuest(quest("운동"))
+        val id = game.addQuest(quest("Workout"))
         clock = LocalDateTime.parse("2026-11-03T02:30") // still Monday's game day
         game.toggle(id)
         assertEquals(listOf(mon), store.completions.filter { it.questId == id }.map { it.date })
@@ -126,8 +126,8 @@ class QuestGameTest {
     @Test
     fun oneTimeTodo_carriesOverAndFailsMissedDay() = runBlocking {
         game.sync()
-        game.addQuest(quest("매일", everyDay)) // keeps planning quest out of later days
-        val todo = game.addQuest(quest("과제", QuestSchedule.OneTime(mon)))
+        game.addQuest(quest("Water", everyDay)) // keeps planning quest out of later days
+        val todo = game.addQuest(quest("Assignment", QuestSchedule.OneTime(mon)))
 
         clock = LocalDateTime.parse("2026-11-03T10:00")
         val tuesday = game.todayView()
@@ -145,7 +145,7 @@ class QuestGameTest {
         game.toggle(PlanningQuest.ID) // no-op, planning is automatic
         clock = LocalDateTime.parse("2026-11-04T10:00") // Wednesday, Mon–Tue not closed yet
         // Add before sync can run: addQuest syncs first, so Mon/Tue are judged without it.
-        game.addQuest(quest("운동"))
+        game.addQuest(quest("Workout"))
         assertEquals(DayResult.FAILED, store.days.getValue(mon).summary?.result) // planning undone
         assertEquals(DaySummary(mon.plusDays(1), DayProgress(0, 0)), store.days.getValue(mon.plusDays(1)).summary)
     }
@@ -153,7 +153,7 @@ class QuestGameTest {
     @Test
     fun editingTodaysQuestToAnotherWeekday_refundsIt() = runBlocking {
         game.sync()
-        val id = game.addQuest(quest("운동"))
+        val id = game.addQuest(quest("Workout"))
         game.toggle(id)
         val q = store.quests.getValue(id)
         game.updateQuest(q.copy(schedule = QuestSchedule.Repeating(setOf(DayOfWeek.SUNDAY))))
@@ -164,7 +164,7 @@ class QuestGameTest {
     @Test
     fun repeatedSync_writesNothing() = runBlocking {
         game.sync()
-        val id = game.addQuest(quest("운동"))
+        val id = game.addQuest(quest("Workout"))
         game.toggle(id)
         store.writes = 0
         game.sync()

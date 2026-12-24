@@ -81,8 +81,8 @@ class TodayViewModel(private val repository: QuestRepository) : ViewModel() {
         viewModelScope.launch {
             when (val outcome = repository.toggle(questId)) {
                 is ToggleOutcome.Changed -> if (outcome.update.leveledUp) _levelUp.value = outcome.update.levelAfter
-                ToggleOutcome.AutoQuest -> _messages.emit("내일 퀘스트를 만들면 자동으로 완료돼요")
-                ToggleOutcome.NotToday -> _messages.emit("오늘의 퀘스트가 아니에요")
+                ToggleOutcome.AutoQuest -> _messages.emit("Add a quest for tomorrow and this one completes itself")
+                ToggleOutcome.NotToday -> _messages.emit("This quest isn't on today's list")
                 is ToggleOutcome.Rejected -> _messages.emit(outcome.reason)
                 ToggleOutcome.NotFound -> Unit
             }
@@ -122,11 +122,11 @@ fun TodayScreen(
                 CharacterSummary(view, onOpenCharacter)
                 DqWindow(
                     modifier = Modifier.fillMaxWidth().weight(1f),
-                    title = "오늘의 퀘스트",
+                    title = "Today's quests",
                     trailing = "${view.progress.completed}/${view.progress.scheduled}",
                 ) {
                     if (view.items.isEmpty()) {
-                        Text("오늘은 예정된 퀘스트가 없어요", color = Dim)
+                        Text("No quests scheduled for today", color = Dim)
                     }
                     LazyColumn {
                         items(view.items, key = { it.quest.id }) { item ->
@@ -163,7 +163,7 @@ private fun CharacterSummary(view: TodayView, onClick: () -> Unit) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text("LV ${p.level}", color = Gold, fontWeight = FontWeight.Bold, fontSize = 20.sp)
                     Spacer(Modifier.weight(1f))
-                    Text("연속 ${c.currentStreak}일", color = TextWhite)
+                    Text("${c.currentStreak}-day streak", color = TextWhite)
                 }
                 Spacer(Modifier.height(6.dp))
                 XpBar(p)
@@ -199,7 +199,7 @@ private fun QuestRow(item: TodayItem, onToggle: () -> Unit, onOpen: () -> Unit) 
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            if (item.isAuto) Text("자동 ", color = Gold, style = MaterialTheme.typography.labelSmall)
+            if (item.isAuto) Text("Auto ", color = Gold, style = MaterialTheme.typography.labelSmall)
             Text(item.quest.stat.label, color = Dim, style = MaterialTheme.typography.labelMedium)
         }
     }
@@ -217,13 +217,13 @@ private fun LevelUpDialog(level: Int, onDismiss: () -> Unit) {
             Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("LEVEL UP!", color = Gold, fontWeight = FontWeight.Bold, fontSize = 28.sp)
                 Spacer(Modifier.height(8.dp))
-                Text("LV $level 이 되었다!", color = TextWhite, fontSize = 18.sp)
+                Text("You reached LV $level!", color = TextWhite, fontSize = 18.sp)
                 val tierUp = Leveling.equipmentTierFor(level) > Leveling.equipmentTierFor(level - 1)
                 if (tierUp) {
                     Spacer(Modifier.height(12.dp))
                     HeroSprite(Leveling.equipmentTierFor(level), height = 140.dp)
                     Spacer(Modifier.height(8.dp))
-                    Text("장비가 바뀌었다!", color = Gold)
+                    Text("New equipment!", color = Gold)
                 }
             }
         }

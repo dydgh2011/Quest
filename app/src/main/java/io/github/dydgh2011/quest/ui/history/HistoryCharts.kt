@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,7 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.dydgh2011.quest.domain.DayStats
 import io.github.dydgh2011.quest.domain.Stat
-import io.github.dydgh2011.quest.ui.components.korean
+import io.github.dydgh2011.quest.ui.components.meaning
 import io.github.dydgh2011.quest.ui.theme.Dim
 import io.github.dydgh2011.quest.ui.theme.EmptyCell
 import io.github.dydgh2011.quest.ui.theme.Gold
@@ -44,9 +45,10 @@ fun CompletionRateChart(stats: List<DayStats>, days: Int = 30) {
     val avg = shown.mapNotNull { it.completionRate }.takeIf { it.isNotEmpty() }?.average()
     Column {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("최근 ${days}일 완료율", color = TextWhite, modifier = Modifier.weight(1f))
-            Text(if (avg == null) "기록 없음" else "평균 ${(avg * 100).toInt()}%", color = Dim, style = MaterialTheme.typography.labelMedium)
+            Text("Completion, last $days days", color = TextWhite, modifier = Modifier.weight(1f))
+            Text(if (avg == null) "No records" else "Average ${(avg * 100).toInt()}%", color = Dim, style = MaterialTheme.typography.labelMedium)
         }
+        Spacer(Modifier.height(6.dp))
         Canvas(Modifier.fillMaxWidth().height(110.dp)) {
             val stroke = 2.dp.toPx()
             // guide lines at 0 / 50 / 100 %
@@ -73,7 +75,7 @@ fun CompletionRateChart(stats: List<DayStats>, days: Int = 30) {
         }
         Row(Modifier.fillMaxWidth()) {
             Text(shown.firstOrNull()?.date?.format(shortDate) ?: "", color = Dim, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
-            Text("오늘", color = Dim, style = MaterialTheme.typography.labelSmall)
+            Text("Today", color = Dim, style = MaterialTheme.typography.labelSmall)
         }
     }
 }
@@ -86,8 +88,8 @@ fun WeeklyXpChart(stats: List<DayStats>, weeks: Int = 8) {
     val max = (byWeek.maxOfOrNull { e -> e.value.sumOf { it.xp } } ?: 0).coerceAtLeast(1)
     Column {
         Row(Modifier.fillMaxWidth()) {
-            Text("주간 XP", color = TextWhite, modifier = Modifier.weight(1f))
-            Text("이번 주 ${byWeek.lastOrNull()?.value?.sumOf { it.xp } ?: 0} XP", color = Dim, style = MaterialTheme.typography.labelMedium)
+            Text("Weekly XP", color = TextWhite, modifier = Modifier.weight(1f))
+            Text("This week ${byWeek.lastOrNull()?.value?.sumOf { it.xp } ?: 0} XP", color = Dim, style = MaterialTheme.typography.labelMedium)
         }
         Row(
             Modifier.fillMaxWidth().height(120.dp),
@@ -117,11 +119,11 @@ fun StatGainChart(stats: List<DayStats>, days: Int = 30) {
     val gains = Stat.entries.associateWith { s -> shown.sumOf { it.statGains[s] ?: 0 } }
     val max = (gains.values.maxOrNull() ?: 0).coerceAtLeast(1)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("최근 ${days}일 스탯 성장", color = TextWhite)
+        Text("Stat growth, last $days days", color = TextWhite)
         gains.forEach { (stat, gain) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stat.label, color = Gold, modifier = Modifier.width(36.dp))
-                Text(stat.korean, color = Dim, style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(56.dp))
+                Text(stat.meaning, color = Dim, style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(56.dp))
                 Canvas(Modifier.weight(1f).height(12.dp)) {
                     drawRect(EmptyCell, size = size)
                     drawRect(HeatLevels[4], size = Size(size.width * gain / max, size.height))

@@ -41,6 +41,7 @@ import io.github.dydgh2011.quest.data.HistoryView
 import io.github.dydgh2011.quest.data.QuestRepository
 import io.github.dydgh2011.quest.domain.DayStats
 import io.github.dydgh2011.quest.ui.components.DqWindow
+import io.github.dydgh2011.quest.ui.components.dayCount
 import io.github.dydgh2011.quest.ui.theme.Dim
 import io.github.dydgh2011.quest.ui.theme.HeatLevels
 import io.github.dydgh2011.quest.ui.theme.Gold
@@ -85,21 +86,21 @@ fun HistoryScreen(viewModel: HistoryViewModel = viewModel(factory = HistoryViewM
         DqWindow(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth()) {
                 Column(Modifier.weight(1f)) {
-                    Text("현재 스트릭", color = Dim)
-                    Text("${h.currentStreak}일", color = Gold, fontWeight = FontWeight.Bold, fontSize = 24.sp)
+                    Text("Current streak", color = Dim)
+                    Text(dayCount(h.currentStreak), color = Gold, fontWeight = FontWeight.Bold, fontSize = 24.sp)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text("최고 스트릭", color = Dim)
-                    Text("${h.bestStreak}일", color = TextWhite, fontWeight = FontWeight.Bold, fontSize = 24.sp)
+                    Text("Best streak", color = Dim)
+                    Text(dayCount(h.bestStreak), color = TextWhite, fontWeight = FontWeight.Bold, fontSize = 24.sp)
                 }
             }
         }
-        DqWindow(Modifier.fillMaxWidth(), title = "히스토리", trailing = "최근 ${APP_HISTORY_WEEKS}주") {
+        DqWindow(Modifier.fillMaxWidth(), title = "History", trailing = "Last $APP_HISTORY_WEEKS weeks") {
             HistoryGrid(h, APP_HISTORY_WEEKS, cell = 14.dp)
             Spacer(Modifier.height(10.dp))
             Legend()
         }
-        DqWindow(Modifier.fillMaxWidth(), title = "기록") {
+        DqWindow(Modifier.fillMaxWidth(), title = "Trends") {
             CompletionRateChart(stats)
             Spacer(Modifier.height(18.dp))
             WeeklyXpChart(stats)
@@ -122,9 +123,10 @@ fun HistoryGrid(history: HistoryView, weeks: Int, cell: Dp) {
 
     Row {
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-            listOf("월", "", "수", "", "금", "", "일").forEach {
+            listOf("Mon", "", "Wed", "", "Fri", "", "Sun").forEach {
                 Box(Modifier.height(cell), contentAlignment = Alignment.CenterStart) {
-                    Text(it, color = Dim, fontSize = 9.sp)
+                    // explicit line height: the default one is taller than a cell and cuts the letters off
+                    Text(it, color = Dim, fontSize = 9.sp, lineHeight = 11.sp)
                 }
             }
         }
@@ -158,13 +160,13 @@ private fun DayCell(date: LocalDate, history: HistoryView, size: Dp) {
 private fun Legend() {
     // GitHub-style scale: fewer → more of the day's quests done
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("적음", color = Dim, style = MaterialTheme.typography.labelSmall)
+        Text("Less", color = Dim, style = MaterialTheme.typography.labelSmall)
         Spacer(Modifier.width(6.dp))
         HeatLevels.forEach { color ->
             Box(Modifier.size(10.dp).background(color, RoundedCornerShape(2.dp)))
             Spacer(Modifier.width(3.dp))
         }
         Spacer(Modifier.width(3.dp))
-        Text("많음", color = Dim, style = MaterialTheme.typography.labelSmall)
+        Text("More", color = Dim, style = MaterialTheme.typography.labelSmall)
     }
 }
