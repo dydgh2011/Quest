@@ -140,6 +140,12 @@ Gradle writes the APK to `app/build/outputs/apk/debug/app-debug.apk`.
 
 You can adjust rewards by difficulty and the daily reset time in [GameConfig.kt](app/src/main/java/io/github/dydgh2011/quest/domain/GameConfig.kt).
 
+## Project history
+
+Development began in October 2026. I re-created this repository in December 2026 because the original history contained personal information, so earlier commits are not shown.
+
+I designed the app and used it for a week to find what to improve. AI coding agents wrote most of the code, and the interface is still being reworked.
+
 ## Credits
 
 - **Galmuri11** · Lee Minseo (quiple) · [SIL Open Font License 1.1](app/src/main/assets/licenses/galmuri_OFL.txt)
